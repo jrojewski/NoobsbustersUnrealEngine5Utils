@@ -1,222 +1,222 @@
-import os
-import shutil
-#import subprocess # UAT
+# import os
+# import shutil
+# #import subprocess # UAT
 
-###############################################################################################
-#--- README ---################################################################################
-###############################################################################################
+# ###############################################################################################
+# #--- README ---################################################################################
+# ###############################################################################################
 
-# Put script file in Your Project Directory\Source\ProjectName
-# Provide data for variable in EXECUTION section before starting script
+# # Put script file in Your Project Directory\Source\ProjectName
+# # Provide data for variable in EXECUTION section before starting script
 
-###############################################################################################
-#--- DEFINITIONS ---###########################################################################
-###############################################################################################
-# Create and Return Core path
-def create_core_dir():
-    dirname = 'Core'
+# ###############################################################################################
+# #--- DEFINITIONS ---###########################################################################
+# ###############################################################################################
+# # Create and Return Core path
+# def create_core_dir():
+#     dirname = 'Core'
 
-    if os.path.exists(dirname):
-        print("Directory Core exists")
-    else:
-        print("Directory Core does not exist - Core dir wil be created")
-        os.mkdir(dirname)
+#     if os.path.exists(dirname):
+#         print("Directory Core exists")
+#     else:
+#         print("Directory Core does not exist - Core dir wil be created")
+#         os.mkdir(dirname)
 
-    corePath = (os.getcwd() + "\\" + dirname + "\\")
-    
-    #print('CorePath is:') #debug
-    #print(corePath) #debug
-    
-    return corePath
-#############################
+#     corePath = (os.getcwd() + "\\" + dirname + "\\")
 
-# Create dir for new class files
-def create_class_dir(class_name):
-    path = create_core_dir() + class_name + 's\\'
-    
-    if os.path.exists(class_name + 's'):
-        print("Directory " + class_name + "s" + " exist")
-    else:
-        print("Directory does not exist - " + class_name + "s" + " dir wil be created")
-        os.mkdir(path)
-    
-    #print(path) #debug
+#     #print('CorePath is:') #debug
+#     #print(corePath) #debug
 
-    return path
-################################
+#     return corePath
+# #############################
 
-#--- Classes that inherit from AActor - GameMode, GameState, PlayerState, PlayerController ---#
+# # Create dir for new class files
+# def create_class_dir(class_name):
+#     path = create_core_dir() + class_name + 's\\'
 
-# Create headers of classes that inherit from AActor files function
-def create_A_header_file(class_name, prefix, path):
-    file_name = prefix + class_name + '.h'
-    file_content = f'''
-#pragma once
+#     if os.path.exists(class_name + 's'):
+#         print("Directory " + class_name + "s" + " exist")
+#     else:
+#         print("Directory does not exist - " + class_name + "s" + " dir wil be created")
+#         os.mkdir(path)
 
-#include "CoreMinimal.h"
-#include "GameFramework/{class_name}.h"
-#include "{prefix}{class_name}.generated.h"
+#     #print(path) #debug
 
-UCLASS()
-class {prefix.upper()}_API A{prefix}{class_name} : public A{class_name}
-{{
-    GENERATED_BODY()
+#     return path
+# ################################
 
-}};
-'''
+# #--- Classes that inherit from AActor - GameMode, GameState, PlayerState, PlayerController ---#
 
-    with open(os.path.join(path, file_name), 'w') as file:
-        file.write(file_content)
-###################################################################
+# # Create headers of classes that inherit from AActor files function
+# def create_A_header_file(class_name, prefix, path):
+#     file_name = prefix + class_name + '.h'
+#     file_content = f'''
+# #pragma once
 
-# Create cpp files of classes that inherit from AActor function
-def create_A_cpp_file(class_name, prefix, path):
-    file_name = prefix + class_name + '.cpp'
-    file_content = f'''
+# #include "CoreMinimal.h"
+# #include "GameFramework/{class_name}.h"
+# #include "{prefix}{class_name}.generated.h"
 
-#include "{prefix}/Core/{class_name}s/{prefix}{class_name}.h"
+# UCLASS()
+# class {prefix.upper()}_API A{prefix}{class_name} : public A{class_name}
+# {{
+#     GENERATED_BODY()
 
-'''
+# }};
+# '''
 
-    with open(os.path.join(path, file_name), 'w') as file:
-        file.write(file_content)
-###############################################################################################
+#     with open(os.path.join(path, file_name), 'w') as file:
+#         file.write(file_content)
+# ###################################################################
 
-#--- Classes that inherit from UObject - GameInstance CheatManager ---#########################
+# # Create cpp files of classes that inherit from AActor function
+# def create_A_cpp_file(class_name, prefix, path):
+#     file_name = prefix + class_name + '.cpp'
+#     file_content = f'''
 
-# Create headers files of classes that inherit from UObject files function
-def create_U_header_file(class_name, prefix, path):
-    file_name = prefix + class_name + '.h'
+# #include "{prefix}/Core/{class_name}s/{prefix}{class_name}.h"
 
-    if class_name == 'GameInstance':
-        dir_name = 'Engine'
-    else:
-        dir_name = 'GameFramework'
+# '''
 
-    file_content = f'''
-#pragma once
+#     with open(os.path.join(path, file_name), 'w') as file:
+#         file.write(file_content)
+# ###############################################################################################
 
-#include "CoreMinimal.h"
-#include "{dir_name}/{class_name}.h"
-#include "{prefix}{class_name}.generated.h"
+# #--- Classes that inherit from UObject - GameInstance CheatManager ---#########################
 
-UCLASS()
-class {prefix.upper()}_API U{prefix}{class_name} : public U{class_name}
-{{
-    GENERATED_BODY()
+# # Create headers files of classes that inherit from UObject files function
+# def create_U_header_file(class_name, prefix, path):
+#     file_name = prefix + class_name + '.h'
 
-}};
-'''
+#     if class_name == 'GameInstance':
+#         dir_name = 'Engine'
+#     else:
+#         dir_name = 'GameFramework'
 
-    with open(os.path.join(path, file_name), 'w') as file:
-        file.write(file_content)
-##########################################################################
+#     file_content = f'''
+# #pragma once
 
-# Create cpp files of classes that inherit from UObject files function
-def create_U_cpp_file(class_name, prefix, path):
-    file_name = prefix + class_name + '.cpp'
-    file_content = f'''
+# #include "CoreMinimal.h"
+# #include "{dir_name}/{class_name}.h"
+# #include "{prefix}{class_name}.generated.h"
 
-#include "{prefix}/Core/{class_name}s/{prefix}{class_name}.h"
+# UCLASS()
+# class {prefix.upper()}_API U{prefix}{class_name} : public U{class_name}
+# {{
+#     GENERATED_BODY()
 
-'''
+# }};
+# '''
 
-    with open(os.path.join(path, file_name), 'w') as file:
-        file.write(file_content)
-###############################################################################################
+#     with open(os.path.join(path, file_name), 'w') as file:
+#         file.write(file_content)
+# ##########################################################################
 
-# Create All Classes Function
-def generate_classes(A_class_names, U_class_names, prefix):
-    print('---Class Generation START---')
-    for class_name in A_class_names:
-        print('---Generate: ' + class_name + '---')
-        currentPath = create_class_dir(class_name)
-        create_A_header_file(class_name, prefix, currentPath)
-        create_A_cpp_file(class_name, prefix, currentPath)
+# # Create cpp files of classes that inherit from UObject files function
+# def create_U_cpp_file(class_name, prefix, path):
+#     file_name = prefix + class_name + '.cpp'
+#     file_content = f'''
 
-    for class_name in U_class_names:
-        print('---Generate: ' + class_name + '---')
-        currentPath = create_class_dir(class_name)
-        create_U_header_file(class_name, prefix, currentPath)
-        create_U_cpp_file(class_name, prefix, currentPath)
+# #include "{prefix}/Core/{class_name}s/{prefix}{class_name}.h"
 
-    print('---Class Generation END---')
-#############################
+# '''
 
-# Create Project Main Static Functions Library
-def create_main_funcs_library():
-    print('temp')
-##############################################
+#     with open(os.path.join(path, file_name), 'w') as file:
+#         file.write(file_content)
+# ###############################################################################################
 
-# Remove temporary directories
-def remove_temp_dirs(project_path):
-    print('---Remove Temp Directories START---')
+# # Create All Classes Function
+# def generate_classes(A_class_names, U_class_names, prefix):
+#     print('---Class Generation START---')
+#     for class_name in A_class_names:
+#         print('---Generate: ' + class_name + '---')
+#         currentPath = create_class_dir(class_name)
+#         create_A_header_file(class_name, prefix, currentPath)
+#         create_A_cpp_file(class_name, prefix, currentPath)
 
-    #Binaries
-    if os.path.exists(project_path + "\\Binaries"):
-        shutil.rmtree(project_path + "\\Binaries")
-        print("Binaries Directory REMOVED")
-    else:
-        print("Binaries Directory does not exist")
-    #Intermediate
-    if os.path.exists(project_path + "\\Intermediate"):
-        shutil.rmtree(project_path + "\\Intermediate")
-        print("Intermediate Directory REMOVED")
-    else:
-        print("Intermediate Directory does not exist")
-    #Saved
-    if os.path.exists(project_path + "\\Saved"):
-        shutil.rmtree(project_path + "\\Saved")
-        print("Saved Directory REMOVED")
-    else:
-        print("Saved Directory does not exist")
+#     for class_name in U_class_names:
+#         print('---Generate: ' + class_name + '---')
+#         currentPath = create_class_dir(class_name)
+#         create_U_header_file(class_name, prefix, currentPath)
+#         create_U_cpp_file(class_name, prefix, currentPath)
 
-    print('---Remove Temp Directories END---')
+#     print('---Class Generation END---')
+# #############################
 
-###############################################################################################
+# # Create Project Main Static Functions Library
+# def create_main_funcs_library():
+#     print('temp')
+# ##############################################
 
-###############################################################################################
-#--- EXECUTION ---#############################################################################
-###############################################################################################
-# Provide path to Project
-project_path = 'D:\\Projects\\Ability\\Ability'
+# # Remove temporary directories
+# def remove_temp_dirs(project_path):
+#     print('---Remove Temp Directories START---')
 
-# Provide the class names you want to generate
-A_class_names = ['GameMode', 'GameState', 'PlayerState', 'PlayerController', 'HUD']
-U_class_names = ['GameInstance', 'CheatManager']
+#     #Binaries
+#     if os.path.exists(project_path + "\\Binaries"):
+#         shutil.rmtree(project_path + "\\Binaries")
+#         print("Binaries Directory REMOVED")
+#     else:
+#         print("Binaries Directory does not exist")
+#     #Intermediate
+#     if os.path.exists(project_path + "\\Intermediate"):
+#         shutil.rmtree(project_path + "\\Intermediate")
+#         print("Intermediate Directory REMOVED")
+#     else:
+#         print("Intermediate Directory does not exist")
+#     #Saved
+#     if os.path.exists(project_path + "\\Saved"):
+#         shutil.rmtree(project_path + "\\Saved")
+#         print("Saved Directory REMOVED")
+#     else:
+#         print("Saved Directory does not exist")
 
-# Provide the prefix name of Project as a parameter
-prefix = 'Ability'
+#     print('---Remove Temp Directories END---')
 
-# Main flow
-print('---NBSTD STUDIO Script for creating Core Classes---')
-print('---SCRIPT START---')
-generate_classes(A_class_names, U_class_names, prefix)
-remove_temp_dirs(project_path)
-print('----SCRIPT END----')
+# ###############################################################################################
 
-###############################################################################################
-#--- WORK IN PROGRESS ---######################################################################
-###############################################################################################
-# Regenerate Project Function
-#def regenerate_project_files(engine_path, project_path):
-#    uat_path = os.path.join(engine_path, "Engine", "Build", "BatchFiles", "RunUAT.bat")
-#    print("-----uat_path-----")
-#    print(uat_path)
-#    command = [uat_path, "-List", "-project={}".format(project_path)]
-#    print("-----uat_command-----")
-#    print(command)
-#    print("---------------------")
+# ###############################################################################################
+# #--- EXECUTION ---#############################################################################
+# ###############################################################################################
+# # Provide path to Project
+# project_path = 'D:\\Projects\\Ability\\Ability'
 
-#    try:
-#        subprocess.check_output(command, shell=True)
-#        print("Project files regenerated successfully.")
-#    except subprocess.CalledProcessError as e:
-#        print("Error regenerating project files:", e.output)
+# # Provide the class names you want to generate
+# A_class_names = ['GameMode', 'GameState', 'PlayerState', 'PlayerController', 'HUD']
+# U_class_names = ['GameInstance', 'CheatManager']
 
-# Example usage
-#engine_path = "D:\\UnrealEngine\\UE_5.2"
-#project_path = "D:\\Projects\\Smash.uproject" 
+# # Provide the prefix name of Project as a parameter
+# prefix = 'Ability'
 
-#regenerate_project_files(engine_path, project_path)
-###############################################################################################
+# # Main flow
+# print('---NBSTD STUDIO Script for creating Core Classes---')
+# print('---SCRIPT START---')
+# generate_classes(A_class_names, U_class_names, prefix)
+# remove_temp_dirs(project_path)
+# print('----SCRIPT END----')
+
+# ###############################################################################################
+# #--- WORK IN PROGRESS ---######################################################################
+# ###############################################################################################
+# # Regenerate Project Function
+# #def regenerate_project_files(engine_path, project_path):
+# #    uat_path = os.path.join(engine_path, "Engine", "Build", "BatchFiles", "RunUAT.bat")
+# #    print("-----uat_path-----")
+# #    print(uat_path)
+# #    command = [uat_path, "-List", "-project={}".format(project_path)]
+# #    print("-----uat_command-----")
+# #    print(command)
+# #    print("---------------------")
+
+# #    try:
+# #        subprocess.check_output(command, shell=True)
+# #        print("Project files regenerated successfully.")
+# #    except subprocess.CalledProcessError as e:
+# #        print("Error regenerating project files:", e.output)
+
+# # Example usage
+# #engine_path = "D:\\UnrealEngine\\UE_5.2"
+# #project_path = "D:\\Projects\\Smash.uproject"
+
+# #regenerate_project_files(engine_path, project_path)
+# ###############################################################################################

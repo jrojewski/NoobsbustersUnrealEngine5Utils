@@ -1,9 +1,7 @@
-"""Module handling the GUI of the application"""
+"""Module for handling the GUI of the application."""
 
-import os
-import shutil
 import tkinter as tk
-from tkinter import messagebox
+import delete_files
 
 class GUI:
     """Main GUI manager class"""
@@ -12,6 +10,7 @@ class GUI:
         self.window = tk.Tk()
         self.window.title("Noobsbusters Unreal Engine 5 Utils")
         self.window.config(padx=30, pady=25)
+        self.window.resizable(False, False)
 
         self.create_logo_canvas()
         self.create_frames()
@@ -19,17 +18,19 @@ class GUI:
         self.create_entries()
         self.create_checkbuttons()
         self.create_buttons()
+        self.create_text_log()
 
         self.window.mainloop()
 
     def create_logo_canvas(self):
         """Creates a canvas with the logo image"""
 
-        self.logo = {}
-        self.logo["canvas"] = tk.Canvas(height=200, width=200)
-        self.logo["image"] = tk.PhotoImage(file="logo.png")
-        self.logo["canvas"].create_image(100, 100, image=self.logo["image"])
-        self.logo["canvas"].pack(pady = 15, expand = True)
+        logo = {}
+        logo["canvas"] = tk.Canvas(height=200, width=200)
+        logo["image"] = tk.PhotoImage(file="logo.png")
+        logo["canvas"].image = logo["image"]
+        logo["canvas"].create_image(100, 100, image=logo["image"])
+        logo["canvas"].pack(pady = 15, expand = True)
 
     def create_frames(self):
         """Creates the frames for the labels, entries, checkbuttons and buttons"""
@@ -86,53 +87,38 @@ class GUI:
 
         self.buttons = {}
         self.buttons["Create Core Classes"] = tk.Button(self.frames["buttons"],
-                                                  text="Create Core Classes",
-                                                  command=self.delete_temp_files, width = 20)
+                                                text="Create Core Classes",
+                                                command=lambda:
+                                                    delete_files.delete_temp_files(self.text_log),
+                                                width = 20)
         self.buttons["Create Core Classes"].pack(pady=2)
         self.buttons["Minimal Plugins Setup"] = tk.Button(self.frames["buttons"],
-                                                  text="Minimal Plugins Setup",
-                                                  command=self.delete_temp_files, width = 20)
+                                                text="Minimal Plugins Setup",
+                                                command=lambda:
+                                                    delete_files.delete_temp_files(self.text_log),
+                                                width = 20)
         self.buttons["Minimal Plugins Setup"].pack(pady=2)
         self.buttons["Smaller Build Size Setup"] = tk.Button(self.frames["buttons"],
                                                   text="Smaller Build Size Setup",
-                                                  command=self.delete_temp_files, width = 20)
+                                                  command=lambda:
+                                                  delete_files.delete_temp_files(self.text_log),
+                                                  width = 20)
         self.buttons["Smaller Build Size Setup"].pack(pady=2)
+        self.buttons["Create Target file"] = tk.Button(self.frames["buttons"],
+                                                  text="Create Target file",
+                                                  command=lambda:
+                                                  delete_files.delete_temp_files(self.text_log),
+                                                  width = 20)
+        self.buttons["Create Target file"].pack(pady=2)
         self.buttons["Delete Temp Files"] = tk.Button(self.frames["buttons"],
                                                   text="Delete Temp Files",
-                                                  command=self.delete_temp_files, width = 20)
+                                                  command=lambda:
+                                                  delete_files.delete_temp_files(self.text_log),
+                                                  width = 20)
         self.buttons["Delete Temp Files"].pack(pady=2)
 
-    def delete_temp_files(self):
-        """Deletes the temp files
-        .vs, Binaries, DerivedDataCache, Intermediate, Saved"""
-
-        vsPath = (os.getcwd()[:-7] + ".vs")
-        BinariesPath = (os.getcwd()[:-7] + "Binaries")
-        DerivedDataCachePath = (os.getcwd()[:-7] + "DerivedDataCache")
-        IntermediatePath = (os.getcwd()[:-7] + "Intermediate")
-        SavedPath = (os.getcwd()[:-7] + "Saved")
-
-        NumOfDirsDeleted = 0
-        NumOfDirsDeleted += self.delete_dir(vsPath)
-        NumOfDirsDeleted += self.delete_dir(BinariesPath)
-        NumOfDirsDeleted += self.delete_dir(DerivedDataCachePath)
-        NumOfDirsDeleted += self.delete_dir(IntermediatePath)
-        NumOfDirsDeleted += self.delete_dir(SavedPath)
-
-        if NumOfDirsDeleted == 0:
-            messagebox.showinfo(title="Oops", message="No temp files to delete!")
-        elif NumOfDirsDeleted == 5:
-            messagebox.showinfo(title="Oops", message="Temp files have been deleted!")
-        else:
-            messagebox.showinfo(title="Oops", message="Not all Temp files have been deleted!")
-
-    def delete_dir(self, path):
-        """Placeholder function"""
-
-        if os.path.exists(path):
-            shutil.rmtree(path)
-            print(f"The directory {path} has been deleted.")
-            return 1
-        else:
-            print(f"The directory {path} does not exist.")
-            return 0
+    def create_text_log(self):
+        """Creates the text log widget"""        
+        self.text_log = tk.Text(width=60, height=10)
+        self.text_log.config(state=tk.DISABLED)
+        self.text_log.pack()

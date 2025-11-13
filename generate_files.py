@@ -1,6 +1,7 @@
+"""Module for generating Visual Studio project files."""
+
 import os
 import subprocess
-import sys
 
 # Path to your Unreal Engine installation
 UE5_PATH = "G:\\UnrealEngineSourceCode\\5-5-1"  # Change this to your installation path
