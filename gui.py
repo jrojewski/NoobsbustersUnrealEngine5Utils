@@ -1,6 +1,7 @@
 """Module for handling the GUI of the application."""
 
 import tkinter as tk
+from ttkbootstrap import Style
 import delete_files
 
 class GUI:
@@ -8,6 +9,7 @@ class GUI:
 
     def __init__(self):
         self.window = tk.Tk()
+        Style(theme="darkly")
         self.window.title("Noobsbusters Unreal Engine 5 Utils")
         self.window.config(padx=30, pady=25)
         self.window.resizable(False, False)
