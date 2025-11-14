@@ -2,7 +2,7 @@
 
 import os
 import shutil
-from tkinter import messagebox
+from ttkbootstrap.dialogs import Messagebox
 from log import add_log, clear_log
 
 def delete_temp_files(text_log):
@@ -32,11 +32,11 @@ def delete_temp_files(text_log):
     num_of_dirs_deleted += delete_dir(text_log, saved_path)
 
     if num_of_dirs_deleted == 0:
-        messagebox.showinfo(title="Info", message="No temp files to delete!")
+        Messagebox.show_info(title="Info", message="No temp files to delete!")
     elif num_of_dirs_deleted == 5:
-        messagebox.showinfo(title="Info", message="Temp files have been deleted!")
+        Messagebox.show_info(title="Info", message="Temp files have been deleted!")
     else:
-        messagebox.showinfo(title="Info", message="Not all Temp files have been deleted!")
+        Messagebox.show_info(title="Info", message="Not all Temp files have been deleted!")
 
 def delete_dir(text_log, path):
     """Deletes a directory if it exists."""
