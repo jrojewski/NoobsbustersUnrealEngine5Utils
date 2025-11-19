@@ -3,6 +3,7 @@
 import tkinter as tk
 from ttkbootstrap import Style
 import delete_files
+from settings import save_settings, load_settings
 
 class GUI:
     """Main GUI manager class"""
@@ -22,7 +23,17 @@ class GUI:
         self.create_buttons()
         self.create_text_log()
 
+        load_settings(self.entries, self.checkbuttons, self.text_log)
+
+        self.window.protocol("WM_DELETE_WINDOW", self.on_close)
+
         self.window.mainloop()
+
+    def on_close(self):
+        """Handles the window close event"""
+
+        save_settings(self.entries, self.checkbuttons, self.text_log)
+        self.window.destroy()
 
     def create_logo_canvas(self):
         """Creates a canvas with the logo image"""
@@ -79,8 +90,8 @@ class GUI:
         """Creates the checkbutton for the character class"""
 
         self.checkbuttons = {}
-        self.checkbuttons["character"] = tk.Checkbutton(self.frames["charactercheckbutton"])
-        self.checkbuttons["character"].pack()
+        self.checkbuttons["character"] = CheckButtonItem(self.frames["charactercheckbutton"])
+        self.checkbuttons["character"].get_widget().pack()
 
     def create_buttons(self):
         """Creates the buttons for the core classes,
@@ -91,36 +102,64 @@ class GUI:
         self.buttons["Create Core Classes"] = tk.Button(self.frames["buttons"],
                                                 text="Create Core Classes",
                                                 command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log),
+                                                    delete_files.delete_temp_files(self.text_log,
+                                                            self.entries["projectname"].get()),
                                                 width = 20)
         self.buttons["Create Core Classes"].pack(pady=2)
         self.buttons["Minimal Plugins Setup"] = tk.Button(self.frames["buttons"],
                                                 text="Minimal Plugins Setup",
                                                 command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log),
+                                                    delete_files.delete_temp_files(self.text_log,
+                                                            self.entries["projectname"].get()),
                                                 width = 20)
         self.buttons["Minimal Plugins Setup"].pack(pady=2)
         self.buttons["Smaller Build Size Setup"] = tk.Button(self.frames["buttons"],
                                                   text="Smaller Build Size Setup",
                                                   command=lambda:
-                                                  delete_files.delete_temp_files(self.text_log),
+                                                    delete_files.delete_temp_files(self.text_log,
+                                                            self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Smaller Build Size Setup"].pack(pady=2)
         self.buttons["Create Target file"] = tk.Button(self.frames["buttons"],
                                                   text="Create Target file",
                                                   command=lambda:
-                                                  delete_files.delete_temp_files(self.text_log),
+                                                    delete_files.delete_temp_files(self.text_log,
+                                                            self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Create Target file"].pack(pady=2)
         self.buttons["Delete Temp Files"] = tk.Button(self.frames["buttons"],
                                                   text="Delete Temp Files",
                                                   command=lambda:
-                                                  delete_files.delete_temp_files(self.text_log),
+                                                    delete_files.delete_temp_files(self.text_log,
+                                                            self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Delete Temp Files"].pack(pady=2)
 
     def create_text_log(self):
-        """Creates the text log widget"""        
+        """Creates the text log widget"""
+
         self.text_log = tk.Text(width=60, height=10)
         self.text_log.config(state=tk.DISABLED)
         self.text_log.pack()
+
+class CheckButtonItem:
+    """Custom CheckButton class to hold state variable"""
+
+    def __init__(self, parent, **kwargs):
+        self.state = tk.IntVar(value=0)
+        self.widget = tk.Checkbutton(parent, variable=self.state, **kwargs)
+
+    def set_state(self, value):
+        """Sets the state of the checkbutton"""
+
+        self.state.set(value)
+
+    def get_state(self):
+        """Gets the state of the checkbutton"""
+
+        return self.state.get()
+
+    def get_widget(self):
+        """Gets the checkbutton widget"""
+
+        return self.widget
