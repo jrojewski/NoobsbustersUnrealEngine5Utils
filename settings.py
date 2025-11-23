@@ -16,7 +16,7 @@ def save_settings(entries, checkbuttons, text_log):
     try:
         settings_data = {
             "projectname": entries["projectname"].get(),
-            "enginepath": entries["enginepath"].get(),
+            "unrealselectorpath": entries["unrealselectorpath"].get(),
             "prefix": entries["prefix"].get(),
             "character": checkbuttons["character"].get_state()
         }
@@ -36,9 +36,9 @@ def load_settings(entries, checkbuttons, text_log):
             if "projectname" in settings_data:
                 entries["projectname"].delete(0, tk.END)
                 entries["projectname"].insert(0, settings_data.get("projectname", ""))
-            if "enginepath" in settings_data:
-                entries["enginepath"].delete(0, tk.END)
-                entries["enginepath"].insert(0, settings_data.get("enginepath", ""))
+            if "unrealselectorpath" in settings_data:
+                entries["unrealselectorpath"].delete(0, tk.END)
+                entries["unrealselectorpath"].insert(0, settings_data.get("unrealselectorpath", ""))
             if "prefix" in settings_data:
                 entries["prefix"].delete(0, tk.END)
                 entries["prefix"].insert(0, settings_data.get("prefix", ""))

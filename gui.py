@@ -51,8 +51,8 @@ class GUI:
         self.frames = {}
         self.frames["projectname"] = tk.Frame(self.window)
         self.frames["projectname"].pack(fill=tk.BOTH, pady=2)
-        self.frames["enginepath"] = tk.Frame(self.window)
-        self.frames["enginepath"].pack(fill=tk.BOTH, pady=2)
+        self.frames["unrealselectorpath"] = tk.Frame(self.window)
+        self.frames["unrealselectorpath"].pack(fill=tk.BOTH, pady=2)
         self.frames["prefix"] = tk.Frame(self.window)
         self.frames["prefix"].pack(fill=tk.BOTH, pady=2)
         self.frames["charactercheckbutton"] = tk.Frame(self.window)
@@ -65,25 +65,27 @@ class GUI:
 
         self.labels = {}
         self.labels["projectname"] = tk.Label(self.frames["projectname"], text="Project name:")
-        self.labels["projectname"].pack(side = tk.LEFT)
-        self.labels["enginepath"] = tk.Label(self.frames["enginepath"], text="Engine path:")
-        self.labels["enginepath"].pack(side = tk.LEFT)
+        self.labels["projectname"].pack(side = tk.LEFT, padx=10)
+        self.labels["unrealselectorpath"] = tk.Label(self.frames["unrealselectorpath"],
+                                                        text="UnrealVersionSelector path:")
+        self.labels["unrealselectorpath"].pack(side = tk.LEFT, padx=10)
         self.labels["prefix"] = tk.Label(self.frames["prefix"], text="Prefix:")
-        self.labels["prefix"].pack(side = tk.LEFT)
+        self.labels["prefix"].pack(side = tk.LEFT, padx=10)
         self.labels["charactercheckbutton"] = tk.Label(self.frames["charactercheckbutton"],
                                                    text="Create Character class instead of Pawn?:")
-        self.labels["charactercheckbutton"].pack(side = tk.LEFT)
+        self.labels["charactercheckbutton"].pack(side = tk.LEFT, padx=10)
 
     def create_entries(self):
         """Creates the entries for the project name, engine path and prefix"""
 
         self.entries = {}
-        self.entries["projectname"] = tk.Entry(self.frames["projectname"], width=35)
+        self.entries["projectname"] = tk.Entry(self.frames["projectname"], width=100)
         self.entries["projectname"].pack(side = tk.RIGHT)
         self.entries["projectname"].focus()
-        self.entries["enginepath"] = tk.Entry(self.frames["enginepath"], width=35)
-        self.entries["enginepath"].pack(side = tk.RIGHT)
-        self.entries["prefix"] = tk.Entry(self.frames["prefix"], width=35)
+        self.entries["unrealselectorpath"] = tk.Entry(self.frames["unrealselectorpath"],
+                                                        width=100)
+        self.entries["unrealselectorpath"].pack(side = tk.RIGHT)
+        self.entries["prefix"] = tk.Entry(self.frames["prefix"], width=100)
         self.entries["prefix"].pack(side = tk.RIGHT)
 
     def create_checkbuttons(self):
@@ -102,35 +104,35 @@ class GUI:
         self.buttons["Create Core Classes"] = tk.Button(self.frames["buttons"],
                                                 text="Create Core Classes",
                                                 command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log,
+                                                    delete_files.delete_temp_files(self,
                                                             self.entries["projectname"].get()),
                                                 width = 20)
         self.buttons["Create Core Classes"].pack(pady=2)
         self.buttons["Minimal Plugins Setup"] = tk.Button(self.frames["buttons"],
                                                 text="Minimal Plugins Setup",
                                                 command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log,
+                                                    delete_files.delete_temp_files(self,
                                                             self.entries["projectname"].get()),
                                                 width = 20)
         self.buttons["Minimal Plugins Setup"].pack(pady=2)
         self.buttons["Smaller Build Size Setup"] = tk.Button(self.frames["buttons"],
                                                   text="Smaller Build Size Setup",
                                                   command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log,
+                                                    delete_files.delete_temp_files(self,
                                                             self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Smaller Build Size Setup"].pack(pady=2)
         self.buttons["Create Target file"] = tk.Button(self.frames["buttons"],
                                                   text="Create Target file",
                                                   command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log,
+                                                    delete_files.delete_temp_files(self,
                                                             self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Create Target file"].pack(pady=2)
         self.buttons["Delete Temp Files"] = tk.Button(self.frames["buttons"],
                                                   text="Delete Temp Files",
                                                   command=lambda:
-                                                    delete_files.delete_temp_files(self.text_log,
+                                                    delete_files.delete_temp_files(self,
                                                             self.entries["projectname"].get()),
                                                   width = 20)
         self.buttons["Delete Temp Files"].pack(pady=2)
@@ -138,7 +140,7 @@ class GUI:
     def create_text_log(self):
         """Creates the text log widget"""
 
-        self.text_log = tk.Text(width=60, height=10)
+        self.text_log = tk.Text(width=150, height=10)
         self.text_log.config(state=tk.DISABLED)
         self.text_log.pack()
 
