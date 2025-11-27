@@ -1,2 +1,5 @@
 # Python cache
 __pycache__/
+
+# Local settings file
+settings.json
