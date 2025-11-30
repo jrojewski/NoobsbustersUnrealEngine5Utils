@@ -2,8 +2,9 @@
 
 import tkinter as tk
 from ttkbootstrap import Style
-import delete_files
 from settings import save_settings, load_settings
+from set_minimal_plugins import override_uproject_plugins
+import delete_files
 
 class GUI:
     """Main GUI manager class"""
@@ -110,9 +111,7 @@ class GUI:
         self.buttons["Create Core Classes"].pack(pady=2)
         self.buttons["Minimal Plugins Setup"] = tk.Button(self.frames["buttons"],
                                                 text="Minimal Plugins Setup",
-                                                command=lambda:
-                                                    delete_files.delete_temp_files(self,
-                                                            self.entries["projectname"].get()),
+                                                command=lambda:override_uproject_plugins(self),
                                                 width = 20)
         self.buttons["Minimal Plugins Setup"].pack(pady=2)
         self.buttons["Smaller Build Size Setup"] = tk.Button(self.frames["buttons"],

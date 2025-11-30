@@ -1,0 +1,346 @@
+[
+    {
+        "Name": "AndroidMedia",
+        "Enabled": false
+    },
+    {
+        "Name": "AndroidDeviceProfileSelector",
+        "Enabled": false
+    },
+    {
+        "Name": "AndroidMoviePlayer",
+        "Enabled": false
+    },
+    {
+        "Name": "OnlineSubsystemGooglePlay",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Android"
+        ]
+    },
+    {
+        "Name": "AndroidPermission",
+        "Enabled": false
+    },
+    {
+        "Name": "AndroidFileServer",
+        "Enabled": false
+    },
+    {
+        "Name": "N10XSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "XCodeSourceCodeAccess",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Mac"
+        ]
+    },
+    {
+        "Name": "VisualStudioCodeSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "PerforceSourceControl",
+        "Enabled": false
+    },
+    {
+        "Name": "PlasticSourceControl",
+        "Enabled": false
+    },
+    {
+        "Name": "CodeLiteSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "CLionSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "AppleImageUtils",
+        "Enabled": false
+    },
+    {
+        "Name": "AppleMoviePlayer",
+        "Enabled": false
+    },
+    {
+        "Name": "ArchVisCharacter",
+        "Enabled": false
+    },
+    {
+        "Name": "AvfMedia",
+        "Enabled": false
+    },
+    {
+        "Name": "GoogleCloudMessaging",
+        "Enabled": false
+    },
+    {
+        "Name": "GooglePAD",
+        "Enabled": false
+    },
+    {
+        "Name": "IOSDeviceProfileSelector",
+        "Enabled": false
+    },
+    {
+        "Name": "KDevelopSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "NullSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "LinuxDeviceProfileSelector",
+        "Enabled": false
+    },
+    {
+        "Name": "MacGraphicsSwitching",
+        "Enabled": false
+    },
+    {
+        "Name": "LocationServicesBPLibrary",
+        "Enabled": false
+    },
+    {
+        "Name": "MobilePatchingUtils",
+        "Enabled": false
+    },
+    {
+        "Name": "OnlineSubsystem",
+        "Enabled": false
+    },
+    {
+        "Name": "OnlineSubsystemUtils",
+        "Enabled": false
+    },
+    {
+        "Name": "OnlineSubsystemNull",
+        "Enabled": false
+    },
+    {
+        "Name": "OnlineSubsystemIOS",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "IOS",
+            "TVOS"
+        ]
+    },
+    {
+        "Name": "OnlineBase",
+        "Enabled": false
+    },
+    {
+        "Name": "OodleNetwork",
+        "Enabled": false
+    },
+    {
+        "Name": "Paper2D",
+        "Enabled": false
+    },
+    {
+        "Name": "RiderSourceCodeAccess",
+        "Enabled": false
+    },
+    {
+        "Name": "SpeedTreeImporter",
+        "Enabled": false
+    },
+    {
+        "Name": "SubversionSourceControl",
+        "Enabled": false
+    },
+    {
+        "Name": "MobileLauncherProfileWizard",
+        "Enabled": false
+    },
+    {
+        "Name": "WebMMoviePlayer",
+        "Enabled": false
+    },
+    {
+        "Name": "WindowsMoviePlayer",
+        "Enabled": false
+    },
+    {
+        "Name": "WmfMedia",
+        "Enabled": false
+    },
+    {
+        "Name": "WorldMetrics",
+        "Enabled": false
+    },
+    {
+        "Name": "Metasound",
+        "Enabled": false
+    },
+    {
+        "Name": "UVEditor",
+        "Enabled": false
+    },
+    {
+        "Name": "UObjectPlugin",
+        "Enabled": false
+    },
+    {
+        "Name": "UMGWidgetPreview",
+        "Enabled": false
+    },
+    {
+        "Name": "UdpMessaging",
+        "Enabled": false
+    },
+    {
+        "Name": "UbaController",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Win64",
+            "Mac",
+            "Linux"
+        ]
+    },
+    {
+        "Name": "SkeletalMeshModelingTools",
+        "Enabled": false
+    },
+    {
+        "Name": "Synthesis",
+        "Enabled": false
+    },
+    {
+        "Name": "TcpMessaging",
+        "Enabled": false
+    },
+    {
+        "Name": "ToolPresets",
+        "Enabled": false
+    },
+    {
+        "Name": "LevelSequenceNavigatorBridge",
+        "Enabled": false
+    },
+    {
+        "Name": "SequenceNavigator",
+        "Enabled": false
+    },
+    {
+        "Name": "SoundFields",
+        "Enabled": false
+    },
+    {
+        "Name": "ProjectLauncher",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Win64",
+            "Linux",
+            "Mac"
+        ]
+    },
+    {
+        "Name": "RenderDocPlugin",
+        "Enabled": false
+    },
+    {
+        "Name": "ResonanceAudio",
+        "Enabled": false
+    },
+    {
+        "Name": "PixWinPlugin",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Win64"
+        ]
+    },
+    {
+        "Name": "PlatformCrypto",
+        "Enabled": false
+    },
+    {
+        "Name": "ImgMedia",
+        "Enabled": false
+    },
+    {
+        "Name": "MediaPlate",
+        "Enabled": false
+    },
+    {
+        "Name": "MediaCompositing",
+        "Enabled": false
+    },
+    {
+        "Name": "MediaPlayerEditor",
+        "Enabled": false
+    },
+    {
+        "Name": "MeshPainting",
+        "Enabled": false
+    },
+    {
+        "Name": "MsQuic",
+        "Enabled": false,
+        "SupportedTargetPlatforms": [
+            "Win64",
+            "Linux",
+            "Mac"
+        ]
+    },
+    {
+        "Name": "InterchangeTests",
+        "Enabled": false
+    },
+    {
+        "Name": "IoStoreInsights",
+        "Enabled": false
+    },
+    {
+        "Name": "LauncherChunkInstaller",
+        "Enabled": false
+    },
+    {
+        "Name": "GLTFExporter",
+        "Enabled": false
+    },
+    {
+        "Name": "FastBuildController",
+        "Enabled": false
+    },
+    {
+        "Name": "ExampleDeviceProfileSelector",
+        "Enabled": false
+    },
+    {
+        "Name": "FacialAnimation",
+        "Enabled": false
+    },
+    {
+        "Name": "DatasmithContent",
+        "Enabled": false
+    },
+    {
+        "Name": "DumpGPUServices",
+        "Enabled": false
+    },
+    {
+        "Name": "ChunkDownloader",
+        "Enabled": false
+    },
+    {
+        "Name": "Cascade",
+        "Enabled": false
+    },
+    {
+        "Name": "CableComponent",
+        "Enabled": false
+    },
+    {
+        "Name": "BackChannel",
+        "Enabled": false
+    },
+    {
+        "Name": "AlembicImporter",
+        "Enabled": false
+    }
+]
