@@ -2,9 +2,10 @@
 
 import tkinter as tk
 from ttkbootstrap import Style
+import delete_files
+from set_minimal_package_file import apply_minimal_packaging_config
 from settings import save_settings, load_settings
 from set_minimal_plugins import override_uproject_plugins
-import delete_files
 
 class GUI:
     """Main GUI manager class"""
@@ -117,8 +118,7 @@ class GUI:
         self.buttons["Smaller Build Size Setup"] = tk.Button(self.frames["buttons"],
                                                   text="Smaller Build Size Setup",
                                                   command=lambda:
-                                                    delete_files.delete_temp_files(self,
-                                                            self.entries["projectname"].get()),
+                                                    apply_minimal_packaging_config(self),
                                                   width = 20)
         self.buttons["Smaller Build Size Setup"].pack(pady=2)
         self.buttons["Create Target file"] = tk.Button(self.frames["buttons"],
