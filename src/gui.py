@@ -162,7 +162,7 @@ class GUI:
 
         self.ui.checkbuttons[name] = CheckButtonItem(
             self.ui.frames[frame_name])
-        self.ui.checkbuttons[name].get_widget().pack()
+        self.ui.checkbuttons[name].get_widget().pack(side=tk.RIGHT)
 
     def create_checkbuttons(self):
         """Creates the checkbuttons for the character class"""
