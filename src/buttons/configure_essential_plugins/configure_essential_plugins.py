@@ -5,17 +5,17 @@ import json
 from src.utils.log_utils import add_log
 from src.utils.path_utils import get_project_root_cwd
 
-def override_uproject_plugins(gui):
+def configure_essential_plugins(gui):
     """Overrides the plugins list in the .uproject file with a minimal set from plugins.json."""
 
-    add_log(gui.ui.text_log, "Operation started.")
+    add_log(gui, "Operation - Configure Essential Plugins - started.")
 
     project_root = get_project_root_cwd()
 
     project_raw = gui.ui.entries.get("projectname")
     project_name = project_raw.get().strip()
     if not project_name:
-        add_log(gui.ui.text_log, "Project name is empty.")
+        add_log(gui, "Project name is empty.")
         return
 
     uproject_file = os.path.join(project_root, project_name + ".uproject")
@@ -23,11 +23,11 @@ def override_uproject_plugins(gui):
     plugins_json_path = "plugins.json"
 
     if not os.path.isfile(uproject_file):
-        add_log(gui.ui.text_log, f"Project file not found: {uproject_file}")
+        add_log(gui, f"Project file not found: {uproject_file}")
         return
 
     if not os.path.isfile(plugins_json_path):
-        add_log(gui.ui.text_log, f"plugins.json not found at: {plugins_json_path}")
+        add_log(gui, f"plugins.json not found at: {plugins_json_path}")
         return
 
     try:
@@ -46,7 +46,7 @@ def override_uproject_plugins(gui):
             json.dump(uproject_data, f, indent=4)
 
     except json.JSONDecodeError as e:
-        add_log(gui.ui.text_log, f"Invalid JSON format: {e}")
+        add_log(gui, f"Invalid JSON format: {e}")
 
     else:
-        add_log(gui.ui.text_log, "Operation completed.")
+        add_log(gui, "Operation - Configure Essential Plugins - completed.")

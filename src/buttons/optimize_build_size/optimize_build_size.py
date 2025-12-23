@@ -5,18 +5,18 @@ import shutil
 from src.utils.log_utils import add_log
 from src.utils.path_utils import get_project_root_cwd
 
-def apply_minimal_packaging_config(gui):
+def optimize_build_size(gui):
     """Sets minimal packaging settings in DefaultGame.ini and copies DefaultPakFileRules.ini"""
 
-    add_log(gui.ui.text_log, "Operation started.")
+    add_log(gui, "Operation - Optimize Build Size - started.")
 
     try:
         update_defaultgame_ini(gui)
         copy_pak_file_rules(gui)
     except (IOError, OSError, ValueError) as e:
-        add_log(gui.ui.text_log, f"Error: {e}")
+        add_log(gui, f"Error: {e}")
     else:
-        add_log(gui.ui.text_log, "Operation completed.")
+        add_log(gui, "Operation - Optimize Build Size - completed.")
 
 def update_defaultgame_ini(gui):
     """Updates DefaultGame.ini to set minimal packaging settings"""
@@ -77,7 +77,7 @@ def update_defaultgame_ini(gui):
     with open(ini_path, "w", encoding="utf-8") as f:
         f.writelines(updated_lines)
 
-    add_log(gui.ui.text_log, "Updated DefaultGame.ini successfully!")
+    add_log(gui, "Updated DefaultGame.ini successfully!")
 
 
 def copy_pak_file_rules(gui):
@@ -97,4 +97,4 @@ def copy_pak_file_rules(gui):
     except (IOError, OSError) as e:
         raise IOError(f"Failed to copy DefaultPakFileRules.ini: {e}") from e
 
-    add_log(gui.ui.text_log, f"Copied DefaultPakFileRules.ini to {dest_path}")
+    add_log(gui, f"Copied DefaultPakFileRules.ini to {dest_path}")
