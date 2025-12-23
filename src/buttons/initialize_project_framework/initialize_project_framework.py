@@ -7,7 +7,7 @@ import tempfile
 from src.buttons.clean_project_files import clean_project_files
 from src.utils.build_utils import rebuild_solution
 from src.utils.log_utils import add_log
-from src.utils.path_utils import get_project_root_cwd
+from src.utils.path_utils import get_project_root_cwd, get_initialize_project_framework_path
 
 def initialize(gui):
     """Initializes the project framework by creating Core directories and class files."""
@@ -46,12 +46,7 @@ def initialize(gui):
 
     is_default_pawn_class_a_character = gui.ui.checkbuttons["character"].get_state()
 
-    script = os.path.join(get_project_root_cwd(),
-                        "Scripts",
-                        "NoobsbustersUnrealEngine5Utils",
-                        "src",
-                        "buttons",
-                        "initialize_project_framework",
+    script = os.path.join(get_initialize_project_framework_path(),
                         "unreal_python_scripts.py")
 
     command = [

@@ -10,7 +10,9 @@ from ttkbootstrap import Style
 from src.buttons import clean_project_files
 from src.buttons.optimize_build_size.optimize_build_size import optimize_build_size
 from src.settings import save_settings, load_settings
-from src.buttons.configure_essential_plugins.configure_essential_plugins import configure_essential_plugins
+from src.buttons.configure_essential_plugins.configure_essential_plugins import (
+    configure_essential_plugins
+)
 from src.buttons.initialize_project_framework import initialize_project_framework
 
 class CheckButtonItem:

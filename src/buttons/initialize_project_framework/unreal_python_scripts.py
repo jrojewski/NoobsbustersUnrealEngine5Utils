@@ -6,6 +6,7 @@ import sys
 # This script must be run inside Unreal Editor
 # pylint: disable=import-error
 import unreal
+from src.utils.path_utils import get_initialize_project_framework_path
 
 def get_cmd_arg(key: str) -> str | None:
     """Get the values of a command line argument passed to the Unreal Editor."""
@@ -56,18 +57,8 @@ REPO_ROOT = os.path.abspath(os.path.join(THIS_DIR, "..", "..", ".."))
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-runpy.run_path(os.path.join(project_root,
-                            "Scripts", 
-                            "NoobsbustersUnrealEngine5Utils", 
-                            "src", 
-                            "buttons", 
-                            "initialize_project_framework", 
+runpy.run_path(os.path.join(get_initialize_project_framework_path(),
                             "create_blueprint_classes.py"))
 
-runpy.run_path(os.path.join(project_root,
-                            "Scripts",
-                            "NoobsbustersUnrealEngine5Utils",
-                            "src",
-                            "buttons",
-                            "initialize_project_framework",
+runpy.run_path(os.path.join(get_initialize_project_framework_path(),
                             "set_project_defaults.py"))
