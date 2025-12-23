@@ -13,3 +13,13 @@ def get_project_root_cwd():
 
     project_root_cwd = current_cwd[:-len_to_project_root]
     return project_root_cwd
+
+def get_initialize_project_framework_path():
+    """Returns the path to the initialize_project_framework directory."""
+
+    return os.path.join(get_project_root_cwd(),
+                        "Scripts",
+                        "NoobsbustersUnrealEngine5Utils",
+                        "src",
+                        "buttons",
+                        "initialize_project_framework")

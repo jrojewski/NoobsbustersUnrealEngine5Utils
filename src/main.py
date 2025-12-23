@@ -1,5 +1,5 @@
 """Main module - starting point of the app."""
 
-import gui
+from src import gui
 
 GUI = gui.GUI()
