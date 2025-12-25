@@ -8,12 +8,13 @@ from types import SimpleNamespace
 from ttkbootstrap import Style
 
 from src.buttons import clean_project_files
+from src.buttons.configure_essential_plugins.configure_essential_plugins import (
+        configure_essential_plugins
+)
+from src.buttons.generate_target_file import create_target_cs_file
+from src.buttons.initialize_project_framework import initialize_project_framework
 from src.buttons.optimize_build_size.optimize_build_size import optimize_build_size
 from src.settings import save_settings, load_settings
-from src.buttons.configure_essential_plugins.configure_essential_plugins import (
-    configure_essential_plugins
-)
-from src.buttons.initialize_project_framework import initialize_project_framework
 
 class CheckButtonItem:
     """Custom CheckButton class to hold state variable"""
@@ -202,17 +203,17 @@ class GUI:
         self.create_button("Configure Essential Plugins",
             ButtonConfig(
             text="Configure Essential Plugins",
-            command=lambda: configure_essential_plugins(self)
+            command=lambda: self.run_in_thread(configure_essential_plugins, self)
         ))
         self.create_button("Optimize Build Size",
             ButtonConfig(
             text="Optimize Build Size",
-            command=lambda: optimize_build_size(self)
+            command=lambda: self.run_in_thread(optimize_build_size, self)
         ))
-        self.create_button("Generate Game Target",
+        self.create_button("Generate Target File",
             ButtonConfig(
-            text="Generate Game Target",
-            command=lambda: None
+            text="Generate Target File",
+            command=lambda: self.run_in_thread(create_target_cs_file, self)
         ))
         self.create_button("Clean Project Files",
             ButtonConfig(
