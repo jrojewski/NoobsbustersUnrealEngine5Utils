@@ -8,7 +8,7 @@ Built with real-world production workflows in mind, this tool automates repetiti
 
 ## 📸 Preview
 
-PLACEHOLDER
+<img width="972" height="860" alt="image" src="https://github.com/user-attachments/assets/87683c5a-35f0-44ad-8ed6-8ccab2a1be7d" />
 
 ## 🚀 Key Features
 
