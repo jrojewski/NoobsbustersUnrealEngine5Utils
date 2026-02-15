@@ -3,3 +3,10 @@ __pycache__/
 
 # Local settings file
 settings.json
+
+# Build
+build/
+dist/
+
+# Claude
+.claude/
