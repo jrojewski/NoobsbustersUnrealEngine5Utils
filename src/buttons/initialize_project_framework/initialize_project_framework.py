@@ -349,7 +349,7 @@ def update_build_cs(gui):
         "\t\tbLegacyPublicIncludePaths = true;\n",
         "\t\tPublicIncludePaths.AddRange(new string[]\n",
         "\t\t{\n",
-        '\t\t\tPath.Combine(ModuleDirectory, "Core")\n',
+        '\t\t\tSystem.IO.Path.Combine(ModuleDirectory, "Core")\n',
         "\t\t});\n"
     ]
 

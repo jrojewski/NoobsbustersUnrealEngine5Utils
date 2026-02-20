@@ -4,6 +4,7 @@ import os
 import shutil
 from src.utils.log_utils import add_log
 from src.utils.path_utils import get_project_root_cwd
+from src.utils.resource_utils import resource_path
 
 def optimize_build_size(gui):
     """Sets minimal packaging settings in DefaultGame.ini and copies DefaultPakFileRules.ini"""
@@ -84,9 +85,9 @@ def copy_pak_file_rules(gui):
     """Copies DefaultPakFileRules.ini to the project's Config directory"""
 
     project_root = get_project_root_cwd()
-    script_dir = os.path.dirname(os.path.abspath(__file__))
 
-    source_path = os.path.join(script_dir, "DefaultPakFileRules.ini")
+    source_path = resource_path("src", "buttons",
+                                "optimize_build_size", "DefaultPakFileRules.ini")
     dest_path = os.path.join(project_root, "Config", "DefaultPakFileRules.ini")
 
     if not os.path.exists(source_path):

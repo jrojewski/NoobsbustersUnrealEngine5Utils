@@ -2,12 +2,15 @@
 
 import json
 import os
+import sys
 import tkinter as tk
 from src.utils.log_utils import add_log
 
 def settings_file_path():
     """Returns the path to the settings file."""
 
+    if getattr(sys, 'frozen', False):
+        return os.path.join(os.path.dirname(sys.executable), "settings.json")
     return os.path.join(os.path.dirname(__file__), "settings.json")
 
 def save_settings(entries, checkbuttons, text_log):
