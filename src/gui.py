@@ -102,14 +102,14 @@ class GUI:
             if os.path.exists(ico_path):
                 self.window.iconbitmap(ico_path.replace("\\", "/"))
             else:
-                add_log(self, "Icon .ico not found:", ico_path)
+                add_log(self, "Icon .ico not found")
 
         if os.path.exists(png_path):
             icon_image = tk.PhotoImage(file=png_path)
             self.window.iconphoto(True, icon_image)
             self.window.icon_image = icon_image
         else:
-            add_log(self, "Icon .png not found:", png_path)
+            add_log(self, "Icon .png not found")
 
     def on_close(self):
         """Handles the window close event"""
