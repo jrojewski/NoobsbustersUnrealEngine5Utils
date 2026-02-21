@@ -2,6 +2,8 @@
 
 import queue
 import threading
+import sys
+import ctypes
 import tkinter as tk
 from dataclasses import dataclass
 from types import SimpleNamespace
@@ -59,6 +61,7 @@ class GUI:
         self.window.title("Noobsbusters Unreal Engine 5 Utils")
         self.window.config(padx=30, pady=25)
         self.window.resizable(False, False)
+        self.set_window_icon()
 
         self.ui = SimpleNamespace(
             frames={},
@@ -84,6 +87,23 @@ class GUI:
         self.window.protocol("WM_DELETE_WINDOW", self.on_close)
 
         self.window.mainloop()
+
+    def set_window_icon(self):
+        """Sets custom icon for title bar and taskbar."""
+
+        ico_path = resource_path("assets", "logo.ico")
+        png_path = resource_path("assets", "logo.png")
+
+        if sys.platform == "win32":
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                "NoobsbustersUE5Utils"
+            )
+
+            self.window.iconbitmap(default=ico_path)
+
+        icon_image = tk.PhotoImage(file=png_path)
+        self.window.iconphoto(True, icon_image)
+        self.window._icon_image = icon_image
 
     def on_close(self):
         """Handles the window close event"""
