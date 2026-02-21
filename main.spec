@@ -7,6 +7,7 @@ a = Analysis(
     binaries=[],
     datas=[
         ('assets\\logo.png', 'assets'),
+        ('assets\\logo.ico', 'assets'),
 
         ('src\\buttons\\configure_essential_plugins\\plugins.json',
          'src\\buttons\\configure_essential_plugins'),

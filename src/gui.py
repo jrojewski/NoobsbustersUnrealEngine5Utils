@@ -1,5 +1,6 @@
 """Module for handling the GUI of the application."""
 
+import os
 import queue
 import threading
 import sys
@@ -9,6 +10,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 from ttkbootstrap import Style
 
+from src.utils.log_utils import add_log
 from src.utils.resource_utils import resource_path
 from src.buttons import clean_project_files
 from src.buttons.configure_essential_plugins.configure_essential_plugins import (
@@ -95,15 +97,19 @@ class GUI:
         png_path = resource_path("assets", "logo.png")
 
         if sys.platform == "win32":
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "NoobsbustersUE5Utils"
-            )
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("NoobsbustersUE5Utils")
 
-            self.window.iconbitmap(default=ico_path)
+            if os.path.exists(ico_path):
+                self.window.iconbitmap(ico_path.replace("\\", "/"))
+            else:
+                add_log(self, "Icon .ico not found:", ico_path)
 
-        icon_image = tk.PhotoImage(file=png_path)
-        self.window.iconphoto(True, icon_image)
-        self.window._icon_image = icon_image
+        if os.path.exists(png_path):
+            icon_image = tk.PhotoImage(file=png_path)
+            self.window.iconphoto(True, icon_image)
+            self.window.icon_image = icon_image
+        else:
+            add_log(self, "Icon .png not found:", png_path)
 
     def on_close(self):
         """Handles the window close event"""
