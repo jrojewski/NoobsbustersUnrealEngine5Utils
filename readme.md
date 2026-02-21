@@ -81,8 +81,8 @@ Safely reset project state without impacting source code or configuration.
 
 ## 🧭 Typical Workflow
 
-1. Download repo to Scripts/NbstdUE5Utils dir in your project directory
-2. Launch **Noobsbusters UE5 Utils** - main.py
+1. Download release to Scripts/NbstdUE5Utils dir in your project directory
+2. Launch **Noobsbusters UE5 Utils** - exe
 3. Enter or verify Unreal & Visual Studio paths
 4. Configure project preferences
 5. Use functionalities of your choice
