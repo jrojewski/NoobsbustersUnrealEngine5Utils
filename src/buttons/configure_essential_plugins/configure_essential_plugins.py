@@ -4,6 +4,7 @@ import os
 import json
 from src.utils.log_utils import add_log
 from src.utils.path_utils import get_project_root_cwd
+from src.utils.resource_utils import resource_path
 
 def configure_essential_plugins(gui):
     """Overrides the plugins list in the .uproject file with a minimal set from plugins.json."""
@@ -20,7 +21,8 @@ def configure_essential_plugins(gui):
 
     uproject_file = os.path.join(project_root, project_name + ".uproject")
 
-    plugins_json_path = "plugins.json"
+    plugins_json_path = resource_path("src", "buttons",
+                                         "configure_essential_plugins", "plugins.json")
 
     if not os.path.isfile(uproject_file):
         add_log(gui, f"Project file not found: {uproject_file}")

@@ -18,8 +18,8 @@ public class {target_name}Target : TargetRules
 \tpublic {target_name}Target(TargetInfo Target) : base(Target)
 \t{{
 \t\tType = TargetType.Game;
-\t\tDefaultBuildSettings = BuildSettingsVersion.V5;
-\t\tIncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_6;
+\t\tDefaultBuildSettings = BuildSettingsVersion.V6;
+\t\tIncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
 \t\tGeneratedProjectName = "{target_name}";
 \t\tExtraModuleNames.Add("{project_name}");
 \t}}

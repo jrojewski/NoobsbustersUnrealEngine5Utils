@@ -1,12 +1,17 @@
 """Module for handling the GUI of the application."""
 
+import os
 import queue
 import threading
+import sys
+import ctypes
 import tkinter as tk
 from dataclasses import dataclass
 from types import SimpleNamespace
 from ttkbootstrap import Style
 
+from src.utils.log_utils import add_log
+from src.utils.resource_utils import resource_path
 from src.buttons import clean_project_files
 from src.buttons.configure_essential_plugins.configure_essential_plugins import (
         configure_essential_plugins
@@ -58,6 +63,7 @@ class GUI:
         self.window.title("Noobsbusters Unreal Engine 5 Utils")
         self.window.config(padx=30, pady=25)
         self.window.resizable(False, False)
+        self.set_window_icon()
 
         self.ui = SimpleNamespace(
             frames={},
@@ -84,6 +90,27 @@ class GUI:
 
         self.window.mainloop()
 
+    def set_window_icon(self):
+        """Sets custom icon for title bar and taskbar."""
+
+        ico_path = resource_path("assets", "logo.ico")
+        png_path = resource_path("assets", "logo.png")
+
+        if sys.platform == "win32":
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("NoobsbustersUE5Utils")
+
+            if os.path.exists(ico_path):
+                self.window.iconbitmap(ico_path.replace("\\", "/"))
+            else:
+                add_log(self, "Icon .ico not found")
+
+        if os.path.exists(png_path):
+            icon_image = tk.PhotoImage(file=png_path)
+            self.window.iconphoto(True, icon_image)
+            self.window.icon_image = icon_image
+        else:
+            add_log(self, "Icon .png not found")
+
     def on_close(self):
         """Handles the window close event"""
 
@@ -95,7 +122,7 @@ class GUI:
 
         logo = {}
         logo["canvas"] = tk.Canvas(height=200, width=200)
-        logo["image"] = tk.PhotoImage(file="logo.png")
+        logo["image"] = tk.PhotoImage(file=resource_path("assets", "logo.png"))
         logo["canvas"].image = logo["image"]
         logo["canvas"].create_image(100, 100, image=logo["image"])
         logo["canvas"].pack(pady = 15, expand = True)
