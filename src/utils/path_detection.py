@@ -5,7 +5,8 @@ import json
 import os
 import re
 import shutil
-import winreg
+# Windows-only module (the tool supports Windows only); missing on Linux CI runners
+import winreg  # pylint: disable=import-error
 
 from src.utils.path_utils import get_project_root
 

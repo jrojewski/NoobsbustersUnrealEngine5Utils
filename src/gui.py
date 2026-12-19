@@ -97,7 +97,7 @@ class GUI:
         self.poll_log_queue()
 
         load_settings(self.ui.entries, self.ui.checkbuttons, self.ui.text_log)
-        self.autodetect_tool_paths()
+        self._autodetect_tool_paths()
 
         self.window.protocol("WM_DELETE_WINDOW", self.on_close)
 
@@ -204,14 +204,14 @@ class GUI:
         self.create_entry("projectname")
         self.ui.entries["projectname"].focus()
         for name in TOOL_PATH_ENTRIES:
-            self.create_path_entry(name)
+            self._create_path_entry(name)
         self.create_entry("prefix")
 
-    def create_path_entry(self, name : str, width : int = 100, gap : int = 5):
+    def _create_path_entry(self, name : str, width : int = 100, gap : int = 5):
         """Creates an entry with a Browse... button, together as wide as a regular entry"""
 
         button = tk.Button(self.ui.frames[name], text="Browse...",
-                           command=lambda: self.browse_tool_path(name))
+                           command=lambda: self._browse_tool_path(name))
         button.pack(side=tk.RIGHT, padx=(gap, 0))
         self.ui.browse_buttons[name] = button
 
@@ -220,7 +220,7 @@ class GUI:
         shrink = round((button.winfo_reqwidth() + gap) / max(char_width, 1))
         self.ui.entries[name].config(width=max(width - shrink, 10))
 
-    def browse_tool_path(self, name : str):
+    def _browse_tool_path(self, name : str):
         """Opens a file dialog to pick the executable for the given path entry"""
 
         exe_name = TOOL_PATH_ENTRIES[name]
@@ -242,7 +242,7 @@ class GUI:
             self.ui.entries[name].delete(0, tk.END)
             self.ui.entries[name].insert(0, os.path.normpath(selected))
 
-    def autodetect_tool_paths(self):
+    def _autodetect_tool_paths(self):
         """Fills empty or invalid tool path entries with auto-detected paths
         (saved paths that still point to an existing file are kept)"""
 
