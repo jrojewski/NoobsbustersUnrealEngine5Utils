@@ -4,10 +4,11 @@ import json
 # This script must be run inside Unreal Editor
 # pylint: disable=import-error
 import unreal
-from src.buttons.initialize_project_framework.unreal_python_scripts import (
+from src.buttons.initialize_project_framework.unreal_utils import (
     get_cmd_arg,
     log,
     log_warn,
+    log_err,
     load_required_modules)
 
 def create_blueprint(
@@ -28,7 +29,7 @@ def create_blueprint(
     log(f"Loading C++ class: {cpp_class_path}")
     cpp_class = unreal.load_object(None, cpp_class_path)
     if not cpp_class:
-        log_warn(f"FAILED: Cannot load C++ class at path: {cpp_class_path}")
+        log_err(f"FAILED: Cannot load C++ class at path: {cpp_class_path}")
         return
 
     existing_path = f"{package_path}/{blueprint_name}"
@@ -49,14 +50,15 @@ def create_blueprint(
     )
 
     if not bp:
-        log_warn(
+        log_err(
             "FAILED: BlueprintFactory returned None."
             "This usually means missing modules or running in invalid mode."
         )
         return
 
-    log(f"SUCCESS: Blueprint created - {bp.get_path_name()}")
+    unreal.BlueprintEditorLibrary.compile_blueprint(bp)
     unreal.EditorAssetLibrary.save_loaded_asset(bp)
+    log(f"SUCCESS: Blueprint created - {bp.get_path_name()}")
 
 def main():
     """Main point of the script to create a Blueprints from a C++ classess."""

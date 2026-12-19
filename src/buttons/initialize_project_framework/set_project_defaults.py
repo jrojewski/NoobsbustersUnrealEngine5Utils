@@ -18,12 +18,12 @@ from typing import Optional
 # pylint: disable=import-error
 import unreal
 
-from src.buttons.initialize_project_framework.unreal_python_scripts import (
+from src.buttons.initialize_project_framework.unreal_utils import (
     get_cmd_arg,
     log,
-    log_warn,
     log_err,
     load_required_modules,
+    backup_file,
 )
 
 _SECTION = r"/Script/EngineSettings.GameMapsSettings"
@@ -36,6 +36,7 @@ class ProjectArgs:
     project_name: str
     prefix: str
     is_default_pawn_character: int
+    is_game_mode_base: int
 
     @staticmethod
     def from_cmdline() -> "ProjectArgs":
@@ -64,11 +65,17 @@ class ProjectArgs:
                 "-IsDefaultPawnClassACharacter must be an int (0/1)"
             ) from error
 
+        try:
+            game_mode_base_flag = int(get_cmd_arg("IsGameModeBase") or 0)
+        except (TypeError, ValueError) as error:
+            raise RuntimeError("-IsGameModeBase must be an int (0/1)") from error
+
         return ProjectArgs(
             project_root=project_root,
             project_name=project_name,
             prefix=prefix,
             is_default_pawn_character=pawn_flag,
+            is_game_mode_base=game_mode_base_flag,
         )
 
 
@@ -78,10 +85,13 @@ class BlueprintPaths:
 
     base: str
     prefix: str
+    is_game_mode_base: int = 0
 
     @property
     def game_mode(self) -> str:
-        """GameMode BP asset path (no .BP suffix)."""
+        """GameMode (or GameModeBase) BP asset path (no .BP suffix)."""
+        if self.is_game_mode_base == 1:
+            return f"{self.base}/GameModeBases/BP_{self.prefix}GameModeBase"
         return f"{self.base}/GameModes/BP_{self.prefix}GameMode"
 
     @property
@@ -112,7 +122,9 @@ class BlueprintPaths:
 
     @property
     def game_state(self) -> str:
-        """GameState BP asset path."""
+        """GameState (or GameStateBase) BP asset path."""
+        if self.is_game_mode_base == 1:
+            return f"{self.base}/GameStateBases/BP_{self.prefix}GameStateBase"
         return f"{self.base}/GameStates/BP_{self.prefix}GameState"
 
     @property
@@ -139,16 +151,16 @@ def does_asset_exist(asset_path: str) -> bool:
 def load_bp_asset(asset_path: str) -> Optional[unreal.Blueprint]:
     """Load a Blueprint asset (unreal.Blueprint) from a /Game path."""
     if not does_asset_exist(asset_path):
-        log_warn(f"BP asset does not exist: {asset_path}")
+        log_err(f"BP asset does not exist: {asset_path}")
         return None
 
     asset = unreal.EditorAssetLibrary.load_asset(asset_path)
     if not asset:
-        log_warn(f"Failed to load asset: {asset_path}")
+        log_err(f"Failed to load asset: {asset_path}")
         return None
 
     if not isinstance(asset, unreal.Blueprint):
-        log_warn(f"Asset is not a Blueprint: {asset_path} (type={type(asset)})")
+        log_err(f"Asset is not a Blueprint: {asset_path} (type={type(asset)})")
         return None
 
     return asset
@@ -163,7 +175,7 @@ def load_bp_generated_class(asset_path: str):
     try:
         return unreal.EditorAssetLibrary.load_blueprint_class(obj_path)
     except RuntimeError as error:
-        log_warn(f"load_blueprint_class failed for {obj_path}: {error}")
+        log_err(f"load_blueprint_class failed for {obj_path}: {error}")
         return None
 
 
@@ -176,7 +188,7 @@ def get_soft_class_path_from_bp(asset_path: str) -> Optional[unreal.SoftClassPat
         # e.g. /Game/.../BP_X.BP_X_C
         return unreal.SoftClassPath(bp_gen_class.get_path_name())
     except RuntimeError as error:
-        log_warn(f"SoftClassPath construction failed for {asset_path}: {error}")
+        log_err(f"SoftClassPath construction failed for {asset_path}: {error}")
         return None
 
 
@@ -195,7 +207,7 @@ def set_bp_cdo_class_property(
 
     bp_gen_class = load_bp_generated_class(bp_asset_path)
     if not bp_gen_class:
-        log_warn(f"No generated class for: {bp_asset_path}")
+        log_err(f"No generated class for: {bp_asset_path}")
         return False
 
     try:
@@ -205,16 +217,18 @@ def set_bp_cdo_class_property(
         return False
 
     if not cdo:
-        log_warn(f"No CDO for: {bp_asset_path}")
+        log_err(f"No CDO for: {bp_asset_path}")
         return False
 
     try:
         cdo.set_editor_property(prop_name, class_to_assign)
         unreal.EditorAssetLibrary.save_loaded_asset(bp)
-        log(f"Set {bp_asset_path} CDO.{prop_name} = {class_to_assign}")
+        assigned = (class_to_assign.get_path_name()
+                    if hasattr(class_to_assign, "get_path_name") else class_to_assign)
+        log(f"Set {bp_asset_path} CDO.{prop_name} = {assigned}")
         return True
     except RuntimeError as error:
-        log_warn(f"Failed setting {bp_asset_path} CDO.{prop_name}: {error}")
+        log_err(f"Failed setting {bp_asset_path} CDO.{prop_name}: {error}")
         return False
 
 def write_or_update_ini_key(
@@ -311,6 +325,9 @@ def persist_maps_modes_to_defaultengine(
         return True
 
     try:
+        backup_path = backup_file(project_root, ini_path)
+        if backup_path:
+            log(f"Backup of DefaultEngine.ini created: {backup_path}")
         with open(ini_path, "w", encoding="utf-8") as file_out:
             file_out.write(ini_text)
         return True
@@ -327,16 +344,15 @@ def set_maps_and_modes_in_memory(paths: BlueprintPaths) -> tuple[Optional[str], 
     gi_soft = get_soft_class_path_from_bp(paths.game_instance)
 
     if gm_soft:
+        # No success log here - the class path is logged when DefaultEngine.ini is written
         maps.set_editor_property("global_default_game_mode", gm_soft)
-        log(f"In-memory global_default_game_mode = {gm_soft}")
     else:
-        log_warn("Could not resolve GameMode SoftClassPath (skipping in-memory set).")
+        log_err("Could not resolve GameMode SoftClassPath (skipping in-memory set).")
 
     if gi_soft:
         maps.set_editor_property("game_instance_class", gi_soft)
-        log(f"In-memory game_instance_class = {gi_soft}")
     else:
-        log_warn("Could not resolve GameInstance SoftClassPath (skipping in-memory set).")
+        log_err("Could not resolve GameInstance SoftClassPath (skipping in-memory set).")
 
     gm_class = load_bp_generated_class(paths.game_mode)
     gi_class = load_bp_generated_class(paths.game_instance)
@@ -375,7 +391,7 @@ def set_playercontroller_cheat_class(paths: BlueprintPaths) -> None:
     if cheat_class:
         set_bp_cdo_class_property(paths.player_controller, "cheat_class", cheat_class)
     else:
-        log_warn(
+        log_err(
             "CheatManager BP class not found; "
             "skipping PlayerController.cheat_class."
         )
@@ -398,9 +414,11 @@ def main() -> None:
 
     args = ProjectArgs.from_cmdline()
     base = f"/Game/{args.project_name}/00_Core"
-    paths = BlueprintPaths(base=base, prefix=args.prefix)
+    paths = BlueprintPaths(base=base, prefix=args.prefix,
+                           is_game_mode_base=args.is_game_mode_base)
 
-    log_err(f"is_default_pawn_class_a_character={args.is_default_pawn_character}")
+    log(f"is_default_pawn_class_a_character={args.is_default_pawn_character}, "
+        f"is_game_mode_base={args.is_game_mode_base}")
 
     gm_class_path, gi_class_path = set_maps_and_modes_in_memory(paths)
 
@@ -410,7 +428,7 @@ def main() -> None:
         game_instance_class=gi_class_path,
     )
     if not persist_ok:
-        log_warn(
+        log_err(
             "Failed to persist Maps & Modes to DefaultEngine.ini "
             "(settings may not stick)."
         )

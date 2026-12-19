@@ -2,14 +2,18 @@
 
 import os
 import re
-import threading
 import tkinter as tk
 
 from src.buttons.generate_project_files import generate_project_files
-from src.utils.path_utils import get_project_root_cwd
+from src.utils.dialog_utils import ask_yes_no, run_on_ui_thread
+from src.utils.file_utils import backup_file
 from src.utils.log_utils import add_log
+from src.utils.validation_utils import validate_project
 
+TARGET_TYPES = ("Game", "Editor", "Client", "Server")
 
+# BuildSettingsVersion.Latest / EngineIncludeOrderVersion.Latest always resolve to the
+# newest values of the installed engine (5.7, 5.9 and newer) without changes to this tool.
 _TARGET_TEMPLATE = """using UnrealBuildTool;
 using System.Collections.Generic;
 
@@ -17,9 +21,9 @@ public class {target_name}Target : TargetRules
 {{
 \tpublic {target_name}Target(TargetInfo Target) : base(Target)
 \t{{
-\t\tType = TargetType.Game;
-\t\tDefaultBuildSettings = BuildSettingsVersion.V6;
-\t\tIncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;
+\t\tType = TargetType.{target_type};
+\t\tDefaultBuildSettings = BuildSettingsVersion.Latest;
+\t\tIncludeOrderVersion = EngineIncludeOrderVersion.Latest;
 \t\tGeneratedProjectName = "{target_name}";
 \t\tExtraModuleNames.Add("{project_name}");
 \t}}
@@ -49,7 +53,7 @@ def sanitize_target_name(raw_name: str) -> str:
 def ask_target_name_on_ui_thread(gui):
     """
     Shows a dialog to ask for the target name on the UI thread.
-    Returns string or None if cancelled.
+    Returns (target_name, target_type) or None if cancelled.
     """
     result = {"value": None}
 
@@ -70,11 +74,17 @@ def ask_target_name_on_ui_thread(gui):
     entry.grid(row=1, column=0, sticky="we", pady=(6, 0))
     entry.focus_set()
 
+    tk.Label(frm, text="Target type:").grid(row=2, column=0, sticky="w", pady=(10, 0))
+
+    target_type = tk.StringVar(dialog, value=TARGET_TYPES[0])
+    type_menu = tk.OptionMenu(frm, target_type, *TARGET_TYPES)
+    type_menu.grid(row=3, column=0, sticky="we", pady=(6, 0))
+
     btn_row = tk.Frame(frm)
-    btn_row.grid(row=2, column=0, sticky="e", pady=(12, 0))
+    btn_row.grid(row=4, column=0, sticky="e", pady=(12, 0))
 
     def on_ok():
-        result["value"] = entry.get()
+        result["value"] = (entry.get(), target_type.get())
         dialog.destroy()
 
     def on_cancel():
@@ -102,38 +112,47 @@ def ask_target_name_on_ui_thread(gui):
 
 def get_target_name_thread_safe(gui):
     """
-    Thread-safe wrapper to ask for target name on UI thread.
+    Thread-safe wrapper to ask for target name and type on UI thread.
     """
 
-    done = threading.Event()
-    out = {"value": None}
+    return run_on_ui_thread(gui, lambda: ask_target_name_on_ui_thread(gui))
 
-    def runner():
-        try:
-            out["value"] = ask_target_name_on_ui_thread(gui)
-        finally:
-            done.set()
 
-    gui.window.after(0, runner)
-    done.wait()
-    return out["value"]
+def ask_target(gui):
+    """Asks for the target name and type. Returns (sanitized_name, type) or None (logged)."""
+
+    answer = get_target_name_thread_safe(gui)
+    if answer is None:
+        add_log(gui, "Cancelled by user. Aborting.")
+        return None
+    raw, target_type = answer
+
+    if target_type not in TARGET_TYPES:
+        add_log(gui, f"Unknown target type '{target_type}'. Aborting.")
+        return None
+
+    target_name = sanitize_target_name(raw)
+    if not target_name:
+        add_log(gui, "Target name is empty or invalid after sanitizing. Aborting.")
+        return None
+
+    return target_name, target_type
 
 
 def create_target_cs_file(gui):
     """Creates <TargetName>.Target.cs inside the project's Source directory."""
     add_log(gui, "Starting Target File generation...")
 
-    raw = get_target_name_thread_safe(gui)
-    if raw is None:
-        add_log(gui, "Cancelled by user. Aborting.")
+    project = validate_project(gui)
+    if project is None:
         return
+    project_root, project_name = project
 
-    target_name = sanitize_target_name(raw)
-    if not target_name:
-        add_log(gui, "Target name is empty or invalid after sanitizing. Aborting.")
+    target = ask_target(gui)
+    if target is None:
         return
+    target_name, target_type = target
 
-    project_root = get_project_root_cwd()
     source_dir = os.path.join(project_root, "Source")
 
     if not os.path.isdir(source_dir):
@@ -147,12 +166,22 @@ def create_target_cs_file(gui):
     file_name = f"{target_name}.Target.cs"
     file_path = os.path.join(source_dir, file_name)
 
-    project_name = gui.ui.entries["projectname"].get().strip()
+    content = _TARGET_TEMPLATE.format(target_name=target_name,
+                                      target_type=target_type,
+                                      project_name=project_name)
 
-    content = _TARGET_TEMPLATE.format(target_name=target_name, project_name=project_name)
+    existed = os.path.isfile(file_path)
+    if existed and not ask_yes_no(gui, "Generate Target File",
+                                  f"{file_path}\n\nalready exists. Overwrite it?\n"
+                                  "(a backup copy will be created)"):
+        add_log(gui, f"Cancelled by user - existing file kept: {file_path}")
+        return
 
     try:
-        existed = os.path.isfile(file_path)
+        if existed:
+            backup_path = backup_file(project_root, file_path)
+            add_log(gui, f"Backup of the existing Target file created: {backup_path}")
+
         with open(file_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(content)
 
@@ -161,8 +190,9 @@ def create_target_cs_file(gui):
         else:
             add_log(gui, f"Created file: {file_path}")
 
-        add_log(gui, "Target File generation completed successfully.")
-
-        generate_project_files(gui)
+        add_log(gui, f"Target File ({target_type}) generation completed successfully.")
     except OSError as e:
         add_log(gui, f"Failed to write Target.cs file: {e}")
+        return
+
+    generate_project_files(gui)

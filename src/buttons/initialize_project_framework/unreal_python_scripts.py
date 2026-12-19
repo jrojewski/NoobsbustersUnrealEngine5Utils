@@ -1,64 +1,39 @@
-"""Unreal Python Scripts Runner"""
+"""Unreal Python Scripts Runner
+
+Runs the Unreal-side scripts in order and always closes the editor afterwards,
+so the UnrealEditor-Cmd process started by the tool never stays open (or hangs).
+"""
+
+# The sys.path setup below must run before importing src.* modules.
+# pylint: disable=wrong-import-position
 
 import os
 import runpy
 import sys
-# This script must be run inside Unreal Editor
-# pylint: disable=import-error
-import unreal
-from src.utils.path_utils import get_initialize_project_framework_path
+import traceback
 
-def get_cmd_arg(key: str) -> str | None:
-    """Get the values of a command line argument passed to the Unreal Editor."""
-
-    cmd = unreal.SystemLibrary.get_command_line()
-    _, _, params = unreal.SystemLibrary.parse_command_line(cmd)
-
-    return params.get(key)
-
-def log(msg):
-    """Log the given argument as information in the LogPython category"""
-
-    unreal.log("[NBSTD-UE5-UTILS] " + str(msg))
-
-def log_warn(msg):
-    """Log the given argument as a warning in the LogPython category"""
-
-    unreal.log_warning("[NBSTD-UE5-UTILS] " + str(msg))
-
-def log_err(msg):
-    """Log the given argument as an error in the LogPython category"""
-
-    unreal.log_error("[NBSTD-UE5-UTILS] " + str(msg))
-
-def load_required_modules(required_modules : list[str]):
-    """Ensure the given Unreal modules are loaded."""
-
-    for module in required_modules:
-        ensure_module_loaded(module)
-
-def ensure_module_loaded(module_name):
-    """Attempts to load an Unreal module; logs if missing."""
-
-    try:
-        unreal.load_module(module_name)
-        log(f"Loaded module: {module_name}")
-    except (RuntimeError, ImportError) as error:
-        log_err(f"Failed to load module '{module_name}': {error}")
-
-project_root = get_cmd_arg("ProjectRoot")
-
-# Ensure the repo root is in sys.path for imports.
+# Ensure repo root is in sys.path before any src.* imports.
+# This file lives at src/buttons/initialize_project_framework/, so root is 3 levels up.
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
-# unreal_python_scripts.py is in: src/buttons/initialize_project_framework/
-# so repo root that contains "src" is 3 levels up from this file
 REPO_ROOT = os.path.abspath(os.path.join(THIS_DIR, "..", "..", ".."))
 
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-runpy.run_path(os.path.join(get_initialize_project_framework_path(),
-                            "create_blueprint_classes.py"))
+# This script must be run inside Unreal Editor
+# pylint: disable=import-error
+import unreal
 
-runpy.run_path(os.path.join(get_initialize_project_framework_path(),
-                            "set_project_defaults.py"))
+from src.buttons.initialize_project_framework.unreal_utils import log, log_err
+
+SCRIPTS = ("create_blueprint_classes.py", "set_project_defaults.py")
+
+try:
+    for script_name in SCRIPTS:
+        runpy.run_path(os.path.join(THIS_DIR, script_name))
+except Exception:  # pylint: disable=broad-exception-caught
+    # Reported as LogPython: Error lines, which the tool treats as a failure.
+    log_err(f"Unhandled exception while running {script_name}:\n{traceback.format_exc()}")
+finally:
+    log("Closing Unreal Editor.")
+    unreal.SystemLibrary.quit_editor()

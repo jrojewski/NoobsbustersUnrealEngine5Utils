@@ -19,6 +19,8 @@ a = Analysis(
         # because Unreal Editor executes them via -ExecutePythonScript
         ('src\\buttons\\initialize_project_framework\\unreal_python_scripts.py',
          'src\\buttons\\initialize_project_framework'),
+        ('src\\buttons\\initialize_project_framework\\unreal_utils.py',
+         'src\\buttons\\initialize_project_framework'),
         ('src\\buttons\\initialize_project_framework\\create_blueprint_classes.py',
          'src\\buttons\\initialize_project_framework'),
         ('src\\buttons\\initialize_project_framework\\set_project_defaults.py',
@@ -31,6 +33,7 @@ a = Analysis(
          'src\\buttons\\initialize_project_framework'),
         ('src\\utils\\__init__.py', 'src\\utils'),
         ('src\\utils\\path_utils.py', 'src\\utils'),
+        ('src\\utils\\resource_utils.py', 'src\\utils'),
     ],
     hiddenimports=[
         'ttkbootstrap',

@@ -6,11 +6,14 @@ import threading
 import sys
 import ctypes
 import tkinter as tk
+import tkinter.font as tkfont
+from tkinter import filedialog, messagebox
 from dataclasses import dataclass
 from types import SimpleNamespace
 from ttkbootstrap import Style
 
 from src.utils.log_utils import add_log
+from src.utils.path_detection import detect_tool_paths
 from src.utils.resource_utils import resource_path
 from src.buttons import clean_project_files
 from src.buttons.configure_essential_plugins.configure_essential_plugins import (
@@ -52,11 +55,19 @@ class ButtonConfig:
     width: int = 30
     pady: int = 2
 
+# Entry name -> name of the executable shown in the logs and in the file dialog
+TOOL_PATH_ENTRIES = {
+    "unrealeditorcmdpath": "UnrealEditor-Cmd",
+    "unrealselectorpath": "UnrealVersionSelector",
+    "vswherepath": "vswhere",
+}
+
 class GUI:
     """Main GUI manager class"""
 
     def __init__(self):
         self.log_queue = queue.Queue()
+        self.operation_running = threading.Event()
 
         self.window = tk.Tk()
         Style(theme="darkly")
@@ -69,6 +80,7 @@ class GUI:
             frames={},
             labels={},
             entries={},
+            browse_buttons={},
             checkbuttons={},
             buttons={},
             text_log=None,
@@ -85,6 +97,7 @@ class GUI:
         self.poll_log_queue()
 
         load_settings(self.ui.entries, self.ui.checkbuttons, self.ui.text_log)
+        self.autodetect_tool_paths()
 
         self.window.protocol("WM_DELETE_WINDOW", self.on_close)
 
@@ -113,6 +126,16 @@ class GUI:
 
     def on_close(self):
         """Handles the window close event"""
+
+        if self.operation_running.is_set() and not messagebox.askyesno(
+                "Operation in progress",
+                "An operation is still running.\n\n"
+                "Closing now may leave project files partially written or corrupted, "
+                "and started processes (MSBuild, Unreal Editor) will keep running "
+                "in the background.\n\nClose anyway?",
+                icon=messagebox.WARNING,
+                parent=self.window):
+            return
 
         save_settings(self.ui.entries, self.ui.checkbuttons, self.ui.text_log)
         self.window.destroy()
@@ -180,10 +203,73 @@ class GUI:
         self.ui.entries = {}
         self.create_entry("projectname")
         self.ui.entries["projectname"].focus()
-        self.create_entry("unrealeditorcmdpath")
-        self.create_entry("unrealselectorpath")
-        self.create_entry("vswherepath")
+        for name in TOOL_PATH_ENTRIES:
+            self.create_path_entry(name)
         self.create_entry("prefix")
+
+    def create_path_entry(self, name : str, width : int = 100, gap : int = 5):
+        """Creates an entry with a Browse... button, together as wide as a regular entry"""
+
+        button = tk.Button(self.ui.frames[name], text="Browse...",
+                           command=lambda: self.browse_tool_path(name))
+        button.pack(side=tk.RIGHT, padx=(gap, 0))
+        self.ui.browse_buttons[name] = button
+
+        self.create_entry(name, width=width)
+        char_width = tkfont.nametofont(self.ui.entries[name].cget("font")).measure("0")
+        shrink = round((button.winfo_reqwidth() + gap) / max(char_width, 1))
+        self.ui.entries[name].config(width=max(width - shrink, 10))
+
+    def browse_tool_path(self, name : str):
+        """Opens a file dialog to pick the executable for the given path entry"""
+
+        exe_name = TOOL_PATH_ENTRIES[name]
+        current = self.ui.entries[name].get().strip().strip('"')
+        initial_dir = os.path.dirname(current) if current else ""
+        if not os.path.isdir(initial_dir):
+            initial_dir = os.environ.get("ProgramFiles", "")
+
+        selected = filedialog.askopenfilename(
+            parent=self.window,
+            title=f"Select {exe_name}.exe",
+            initialdir=initial_dir,
+            initialfile=f"{exe_name}.exe",
+            filetypes=[(f"{exe_name}.exe", f"{exe_name}.exe"),
+                       ("Executables", "*.exe"),
+                       ("All files", "*.*")],
+        )
+        if selected:
+            self.ui.entries[name].delete(0, tk.END)
+            self.ui.entries[name].insert(0, os.path.normpath(selected))
+
+    def autodetect_tool_paths(self):
+        """Fills empty or invalid tool path entries with auto-detected paths
+        (saved paths that still point to an existing file are kept)"""
+
+        empty = [name for name in TOOL_PATH_ENTRIES
+                 if not os.path.isfile(self.ui.entries[name].get().strip().strip('"'))]
+        if not empty:
+            return
+
+        try:
+            detected = detect_tool_paths(self.ui.entries["projectname"].get().strip())
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            add_log(self, f"Auto-detection of tool paths failed: {error!r}")
+            return
+
+        for name in empty:
+            exe_name = TOOL_PATH_ENTRIES[name]
+            old_path = self.ui.entries[name].get().strip()
+            if detected.get(name):
+                self.ui.entries[name].delete(0, tk.END)
+                self.ui.entries[name].insert(0, detected[name])
+                replaced = f" (saved path not found: {old_path})" if old_path else ""
+                add_log(self, f"Auto-detected {exe_name}: {detected[name]}{replaced}")
+            elif old_path:
+                add_log(self, f"{exe_name} not found at {old_path} and could not be "
+                              "auto-detected. Use Browse... to select it.")
+            else:
+                add_log(self, f"Could not auto-detect {exe_name}. Use Browse... to select it.")
 
     def create_checkbutton(self, name : str, frame_name : str):
         """Creates a checkbutton with the given name"""
@@ -246,7 +332,7 @@ class GUI:
             ButtonConfig(
             text="Clean Project Files",
             command=lambda: self.run_in_thread(clean_project_files.clean_project_files,
-                                                self)
+                                                self, ask_confirmation=True)
         ))
 
     def create_text_log(self):
@@ -291,8 +377,13 @@ class GUI:
         def worker():
             try:
                 command(*args, **kwargs)
+            except Exception as error:  # pylint: disable=broad-exception-caught
+                # Never let an unexpected error kill the worker silently
+                self.post_log(f"Unexpected error: {error!r}")
             finally:
+                self.operation_running.clear()
                 self.window.after(0, self.enable_buttons)
 
+        self.operation_running.set()
         self.disable_buttons()
         threading.Thread(target=worker, daemon=True).start()
